@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotina GP x GV</title>
+<meta name="claude:search" content="Página informativa com temas da rotina comercial, cada um com botões GP, GV e Consumer. Ao tocar em um botão, abre uma carta com as funções daquele cargo no tema, com a sigla RACI. Filtros por cargo e por canal. Fundo escuro com botões lilás.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, direto, como um slide de reunião
+   IDEA: quadro de temas com botões por cargo que abrem uma carta
+   PICTURE: o próprio quadro com botões lilás
+   COLOUR and TYPE: preto, contorno roxo, botões lilás; Inter
+   LAYOUT: blocos por pilar, tema à esquerda e botões à direita */
+:root{color-scheme:dark;--bg:#0b0810;--panel:#120d18;--ink:#fff;--mut:#b9aecb;--line:#7b4fd6;--pill:#e7a6f0;--pillink:#3a0f4a;--R:#ff5c9a;--A:#43d68b;--C:#ffae42;--I:#a98bff;--AP:#7fd3f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:900px;margin:auto;padding:24px max(4vw,14px) 48px}
+h1{margin:0 0 4px;font-size:clamp(26px,5vw,36px);font-weight:800;line-height:1.1}
+.sub{color:var(--mut);margin:0 0 14px}
+.lbl{font-size:13px;color:var(--mut);margin:0 0 6px}
+.seg.ch{flex-wrap:wrap;border-radius:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px Inter,sans-serif;padding:10px 18px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 18px}
+.leg b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;color:#140a1c;margin-right:5px;font-size:11px}
+.box{border:2px solid var(--line);border-radius:28px;background:var(--panel);padding:clamp(18px,3vw,30px);margin-bottom:18px}
+.box h2{margin:0 0 14px;font-size:clamp(18px,3vw,24px);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 0}
+.row+.row{border-top:1px solid #ffffff12}
+.t{font-weight:700;font-size:17px;display:flex;gap:10px;align-items:baseline}
+.t::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;flex:none;transform:translateY(-2px)}
+.pills{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pill.wide{width:auto;padding:0 16px;border-radius:999px;font-size:14px}
+.pill{width:68px;height:52px;border-radius:50%;border:2px solid #fff6;background:var(--pill);color:var(--pillink);font:800 16px Inter,sans-serif;cursor:pointer;transition:transform .15s}
+.pill:hover{transform:scale(1.06)}
+.pill:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pill.ph{visibility:hidden}
+.hide{display:none!important}
+@media(max-width:560px){.row.many{grid-template-columns:minmax(0,1fr)}.row.many .pills{justify-content:flex-start}}
+@media(max-width:480px){.pill{width:56px;height:46px;font-size:14px}.t{font-size:15px}}
+</style>
+<div class="wrap">
+  <h1>Rotina GP x GV</h1>
+  <p class="sub">Toque em GP, GV ou Consumer para ver a função de cada um no tema.</p>
+  <p class="lbl">Cargo</p>
+  <div class="seg" id="segRole" role="group" aria-label="Filtrar cargo"><button data-v="all" aria-pressed="true">GP e GV</button><button data-v="GP" aria-pressed="false">GP</button><button data-v="GV" aria-pressed="false">GV</button><button data-v="Consumer" aria-pressed="false">Consumer</button></div>
+  <p class="lbl">Canal</p>
+  <div class="seg ch" id="segCh" role="group" aria-label="Filtrar canal"><button data-c="all" aria-pressed="true">Todos</button><button data-c="L" aria-pressed="false">LLPP</button><button data-c="R" aria-pressed="false">Revenda</button><button data-c="P" aria-pressed="false">PAP</button><button data-c="Q" aria-pressed="false">PAP 2.0</button><button data-c="D" aria-pressed="false">Distrib</button></div>
+  <div class="leg"><span><b style="background:var(--R)">R</b>Responsável</span><span><b style="background:var(--A)">A</b>Aprovador</span><span><b style="background:var(--C)">C</b>Consultado</span><span><b style="background:var(--I)">I</b>Informado</span><span><b style="background:var(--AP)">Ap</b>Apoiador</span></div>
+  <div id="board"></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:16px;z-index:10}
+.ov.on{display:grid}
+.card{width:min(460px,100%);max-height:86vh;overflow:auto;background:#1a1222;border:2px solid var(--pill);border-radius:20px;padding:20px;animation:flip .45s ease}
+@keyframes flip{from{transform:perspective(900px) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.tag{display:inline-block;background:var(--pill);color:var(--pillink);font-weight:800;border-radius:999px;padding:3px 12px;font-size:14px}
+.card h3{margin:8px 0 0;font-size:20px;line-height:1.2}
+.x{border:1px solid #ffffff33;background:none;color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #ffffff14}
+.s{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-weight:800;color:#140a1c;font-size:15px}
+.it p{margin:0;font-size:15px}
+.it small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="card" id="card"></div></div>
+
+<script>
+{
+const SIG={AP:"Apoiador",R:"Responsável",A:"Aprovador",C:"Consultado",I:"Informado","":"Sem sigla no material"};
+const CH={M:"Melhoria",L:"LLPP",R:"Revenda",P:"PAP",Q:"PAP 2.0",D:"Distrib"};
+/* [sigla, função, canais, observação] */
+const BOARD=[
+["Gestão e performance comercial",[
+ ["Metas e BSC",{GP:[["R","Garantir que as metas do Parceiro estejam alinhadas com as metas da Vivo","RP"]],
+  GV:[["R","Acompanhar resultados da micro região (vendas e produtividade)","MLRPQD"],["R","Acompanhar os indicadores de qualidade (TFP)","LRPQ"],["R","Validar metas diárias junto ao GL e supervisores PaP","LPQ"],["I","Garantir que as metas do Parceiro estejam alinhadas com as metas da Vivo","RP","O responsável é o GP"]]}],
+ ["Planos de ação",{GV:[["R","Elaborar ações semanais para alcance de metas e melhoria dos resultados","LRPQ"],["R","Reportar ao Sr os indicadores e planos de ação","LRPQD"],["R","Elaborar, aprovar e executar o Plano Comercial do território","LRPQD"]],
+  GP:[["R","Criar plano de ação a partir do monitoramento de mercado, concorrência e movimentações da região enviado pelo GV","RPQD"],["R","Criar melhorias para o Canal a partir do report de boas práticas e dificuldades enviado pelo GV","RPQD"]]}],
+ ["RDG e RPS",{GP:[["R","Liderar RDG para alinhamentos mensais com dono, coordenador e comercial do Parceiro","RPD"],["R","Liderar RPS para alinhamentos semanais com dono, coordenador e comercial do Parceiro","RP"],["R","Fazer os materiais para RDG e RPS","RP"],["R","Encaminhar ATA dos alinhamentos e garantir o cumprimento das ações","RPD"]],
+  GV:[["C","Participar de RDG para alinhamentos mensais com dono/coordenador do Parceiro","RPD"],["R","Liderar reuniões semanais de alinhamento com o time comercial do Parceiro","RP"]]}],
+ ["Reuniões e comitês",{Consumer:[["R","Fazer os materiais para reuniões do Canal com a área comercial","RPQD"]],
+  GV:[["R","Liderar reuniões semanais de alinhamento com GLs e supervisores PaP","LQ"],["C","Participar de Comitês Executivos, Regional e reuniões de Canais e central","MLRPQD"],["C","Participar e conduzir as Matinais e Vespertinas junto ao GL, supervisor ou gerente parceiro","LRPQ"]]}],
+ ["Mercado e concorrência",{GV:[["R","Reportar à área de Canais boas práticas e dificuldades","LRPQD"],["R","Verificar cobertura de móvel nas dependências da rota e coletar percepções dos clientes","LRPQD"],["R","Acompanhar e reportar movimentações de mercado da sua região","LRPQD"],["R","Conhecer o mercado, reportar ações da concorrência e monitorar o desempenho da empresa","LRPQD"]],
+  Consumer:[["R","Transformar o report de mercado e de boas práticas do GV em plano de ação e melhorias para o Canal","RPQD"]]}],
+ ["Relacionamento comercial",{GV:[["R","Atuar como impulsionador das campanhas junto às equipes","LRPQ"],["R","Estabelecer relacionamento com a administração dos shoppings","LR"],["R","Acompanhar abertura comercial de condomínios","PQ"]]}]]],
+["Operação e PDV",[
+ ["Rotas e visitas",{GV:[["R","Executar rotas de visitas aos PDVs, planejadas pelos indicadores da carteira e frequência combinada","LRPQD"],["R","Realizar checklist, relatório fotográfico e briefing dos PDVs","MLR"],["A","Garantir execução e aderência da Roteirização PaP","PQ"],["","Encaminhar ATA após a visita com feedback e planos de ação",""],["R","Dar feedback e alinhar prazos dos planos de ação com parceiro, supervisor PaP e GL durante a visita","LRPQ"]]}],
+ ["Abastecimento e mix",{GP:[["A","Gerenciamento de EA","R"],["R","Diagnosticar e criar planos de ação para GAPs de abastecimento","RD"],["I","Garantir abastecimento correto para o Parceiro","RD"]],
+  GV:[["I","Garantir abastecimento de estoque de produtos e chip das operações","LRPQD","O responsável é o GP"],["A","Avaliar precificador, exposição, estoque e mix de produtos","LRD"]]}],
+ ["Jornada do cliente",{GV:[["A","Garantir a jornada do cliente, com satisfação, qualidade e produtividade na venda","LRPQ"],["A","Garantir comunicação clara com as operações, com foco no atendimento","LRPQ"],["I","Garantir meta de TDNA e validar retratações","LR","O responsável é o GP"]]}],
+ ["Casos críticos e reclamações",{GP:[["AP","Apoiar na resposta às avaliações de PDVs no Google","R"],["AP","Apoiar no tratamento das reclamações da Ouvidoria Anatel","RPQD"]],
+  GV:[["R","Responder avaliações de PDVs no Google","R"],["R","Dar suporte a casos críticos de atendimento da sua carteira (ex.: biometria ou instalações)","LRPQ"]],
+  Consumer:[["AP","Apoiar na resposta às avaliações de PDVs no Google","R"],["R","Encaminhar as reclamações da Ouvidoria Anatel","RPQD"]]}],
+ ["Padronização e merchandising",{GV:[["A","Garantir materiais de merchandising e uniforme corretos e completos","LRPQD"],["A","Garantir bom estado físico dos PDVs e padronização conforme manuais","LR"]]}],
+ ["Sistemas, chamados e Fibra",{GV:[["I","Garantir que os times tenham logins individuais e acesso aos sistemas oficiais","MLRPQ"],["R","Abrir, monitorar e priorizar chamados do checklist","MLRPQ"],["I","Realizar gestão de instalação de Fibra","MPQ","O responsável é o GP"]]}]]],
+["Financeiro do parceiro",[
+ ["Boletos e comissão",{GP:[["I","Verificar e reportar se o Parceiro tem boleto em aberto ou valor a receber","RPD"],["A","Acompanhar e verificar extrato de comissionamento/TFP","RPD"]]}]]],
+["Pessoas e capacitação",[
+ ["Treinamentos",{GP:[["I","Acompanhar aderência de treinamentos (ex.: Vshow, Vivo em Foco)","RPQ"],["C","Suporte para preparação do Giro V","R"]],
+  GV:[["R","Garantir aderência aos treinamentos, assegurando capacitação e qualidade Vivo","LRPQ"],["R","Monitorar, reforçar e garantir a aplicação do Vshow e Vivo Ligado","LRPQ"],["R","Engajar o time de vendas","LRPQ"]]}],
+ ["Gestão da equipe própria",{GV:[["R","Dar feedback de performance e PDI de GL e supervisor PaP","LQ"],["R","Gestão direta dos GLs e supervisor PaP 2.0","LQ"],["A","Participar da contratação, afastamento e demissão do supervisor PaP 2.0","MQ"],["R","Conduzir contratação, afastamento e demissão de GL","L"],["R","Responder pelos indicadores de gestão dos colaboradores (HE, BH, TO)","LQ"],["R","Validar a escala da equipe LLPP e PaP 2.0","LP"]]}],
+ ["Guardião da marca Vivo",{GV:[["R","Alinhar com o Parceiro pontos de melhoria (postura, argumentação) e destacar os pontos fortes da equipe","LRPQ"],["A","Garantir que o quadro de colaboradores de cada loja siga o modelo de dimensionamento","LRPQ"]]}]]]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const col=s=>s?`var(--${s})`:"#8a8194";
+let view="all",canal="all";
+const items=(d,k)=>(d[k]||[]).filter(a=>canal==="all"||a[2].includes(canal));
+const board=document.getElementById("board");
+const draw=()=>{board.innerHTML=(BOARD.map(([sec,rows],si)=>{
+  const vis=rows.map((r,ri)=>[r,ri]).filter(([[,d]])=>(view==="all"?["GP","GV","Consumer"]:[view]).some(k=>items(d,k).length));
+  if(!vis.length)return"";
+  return `<section class="box"><h2>${esc(sec)}</h2>${vis.map(([[t,d],ri])=>{
+    const roles=(view==="all"?["GP","GV","Consumer"]:[view]).filter(k=>items(d,k).length);
+    return `<div class="row${roles.length>2?" many":""}"><div class="t">${esc(t)}</div><div class="pills">${roles.map(k=>`<button class="pill${k==="Consumer"?" wide":""}" data-k="${si}.${ri}.${k}" aria-label="${k} em ${esc(t)}">${k}</button>`).join("")}</div></div>`}).join("")}</section>`}).join("")||'<p class="sub">Nenhuma atividade para esse filtro.</p>')};
+draw();
+
+const ov=document.getElementById("ov"),card=document.getElementById("card");let last=null;
+const open=(k,btn)=>{const[si,ri,role]=k.split(".");const[t,d]=BOARD[si][1][ri];last=btn;
+  card.innerHTML=`<div class="ch"><div><span class="tag">${role==="Consumer"?"Consumer (GN)":role}</span><h3 id="ct">${esc(t)}</h3></div><button class="x" id="x" aria-label="Fechar">×</button></div>`+
+  items(d,role).map(([s,f,ch,obs])=>`<div class="it"><span class="s" style="background:${col(s)}">${s==="AP"?"Ap":s||"–"}</span><p>${esc(f)}<small>${SIG[s]}${obs?" · "+esc(obs):""}${ch?" · "+ch.split("").map(c=>CH[c]).join(", "):""}</small></p></div>`).join("");
+  ov.classList.remove("on");void ov.offsetWidth;ov.classList.add("on");document.getElementById("x").focus()};
+const close=()=>{ov.classList.remove("on");if(last)last.focus()};
+board.addEventListener("click",e=>{const b=e.target.closest(".pill[data-k]");if(b)open(b.dataset.k,b)});
+ov.addEventListener("click",e=>{if(e.target===ov||e.target.id==="x")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+const seg=document.getElementById("segRole"),segCh=document.getElementById("segCh");
+segCh.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;canal=b.dataset.c;segCh.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+seg.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;
+  seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+}
+</script>
+</body>
+</html>
