@@ -4,47 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rotina GP x GV</title>
-<meta name="claude:search" content="Página informativa com temas da rotina comercial, cada um com botões GP, GV e Consumer. Ao tocar em um botão, abre uma carta com as funções daquele cargo no tema, com a sigla RACI. Filtros por cargo e por canal. Fundo escuro com botões lilás.">
+<meta name="claude:search" content="Página informativa com temas da rotina comercial, cada um com botões GP, GV e Consumer. Ao tocar em um botão, abre uma carta com as funções daquele cargo no tema, com a sigla RACI. Filtros por cargo e por canal. Fundo cinza claro com blocos de barra roxa e cartão branco, no padrão Vivo.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: prático, direto, como um slide de reunião
-   IDEA: quadro de temas com botões por cargo que abrem uma carta
-   PICTURE: o próprio quadro com botões lilás
-   COLOUR and TYPE: preto, contorno roxo, botões lilás; Inter
-   LAYOUT: blocos por pilar, tema à esquerda e botões à direita */
-:root{color-scheme:dark;--bg:#0b0810;--panel:#120d18;--ink:#fff;--mut:#b9aecb;--line:#7b4fd6;--pill:#e7a6f0;--pillink:#3a0f4a;--R:#ff5c9a;--A:#43d68b;--C:#ffae42;--I:#a98bff;--AP:#7fd3f0}
+/* VOICE: prático, institucional, no padrão dos materiais Vivo
+   IDEA: cada bloco é um marcador roxo com círculo e um cartão branco de temas
+   PICTURE: barras roxas com círculo numerado sobre cartões brancos
+   COLOUR and TYPE: cinza claro com formas brancas, roxo Vivo; Inter
+   LAYOUT: blocos empilhados, tema à esquerda e botões à direita */
+:root{color-scheme:light;--bg:#ECEBEF;--ink:#2A1B3A;--mut:#6D6478;--line:#D9D2E3;--roxo:#660099;--roxo2:#4A0270;--R:#FF5C9A;--A:#43D68B;--C:#FFAE42;--I:#A98BFF;--AP:#7FD3F0}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:linear-gradient(160deg,#F4F3F6 0%,#E6E5EA 100%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.bgb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg class="bgb" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M960 0 C990 160 1060 230 1150 280 C1230 330 1200 380 1110 360 L820 290 C700 270 640 330 640 470 C640 600 720 650 860 680 L1020 715 C1110 740 1110 820 1050 900 L1600 900 L1600 360 L1520 380 C1440 390 1420 340 1480 300 C1560 250 1600 200 1600 150 L1600 0 Z" fill="#FBFBFC" stroke="#E2E0E6" stroke-width="2"/></svg>
 <style>
 .wrap{max-width:900px;margin:auto;padding:24px max(4vw,14px) 48px}
-h1{margin:0 0 4px;font-size:clamp(26px,5vw,36px);font-weight:800;line-height:1.1}
+h1{margin:0 0 4px;font-size:clamp(26px,5vw,36px);font-weight:800;line-height:1.1;color:var(--roxo)}
 .sub{color:var(--mut);margin:0 0 14px}
-.lbl{font-size:13px;color:var(--mut);margin:0 0 6px}
+.lbl{font-size:13px;color:var(--mut);margin:0 0 6px;font-weight:600}
 .seg.ch{flex-wrap:wrap;border-radius:14px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.seg{display:inline-flex;border:1px solid var(--line);background:#fff;border-radius:999px;overflow:hidden;margin-bottom:18px}
 .seg button{border:0;background:none;color:var(--ink);font:600 14px Inter,sans-serif;padding:10px 18px;min-height:44px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 18px}
-.leg b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;color:#140a1c;margin-right:5px;font-size:11px}
-.box{border:2px solid var(--line);border-radius:28px;background:var(--panel);padding:clamp(18px,3vw,30px);margin-bottom:18px}
-.box h2{margin:0 0 14px;font-size:clamp(18px,3vw,24px);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 0}
-.row+.row{border-top:1px solid #ffffff12}
+.seg button[aria-pressed=true]{background:var(--roxo);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--roxo);outline-offset:-3px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 30px}
+.leg b{display:inline-grid;place-items:center;width:22px;height:20px;border-radius:5px;color:#140a1c;margin-right:5px;font-size:11px}
+.box{position:relative;margin:0 0 34px;padding-left:30px}
+.bar{position:relative;z-index:2;display:flex;align-items:center;min-height:58px;width:min(80%,560px);background:linear-gradient(180deg,#7008AC 0%,#5A0490 60%,#40025F 100%);border-radius:0 30px 30px 0;padding:8px 26px 8px 52px;box-shadow:0 2px 4px #0002}
+.dot{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:70px;height:70px;border-radius:50%;background:#fff;border:2px solid #B6B1BC;display:grid;place-items:center;color:var(--roxo);font-weight:800;font-size:24px;box-shadow:0 1px 3px #0002}
+.box h2{margin:0;color:#fff;font-size:clamp(15px,2.6vw,20px);font-weight:800;text-transform:uppercase;line-height:1.2}
+.sheet{position:relative;z-index:1;margin:-26px 0 0 44px;background:#fff;border-radius:14px;box-shadow:0 4px 10px #0000002e;padding:40px clamp(14px,3vw,26px) 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0}
+.row+.row{border-top:1px solid #EEEAF2}
 .t{font-weight:700;font-size:17px;display:flex;gap:10px;align-items:baseline}
-.t::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;flex:none;transform:translateY(-2px)}
+.t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--roxo);flex:none;transform:translateY(-2px)}
 .pills{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .pill.wide{width:auto;padding:0 16px;border-radius:999px;font-size:14px}
-.pill{width:68px;height:52px;border-radius:50%;border:2px solid #fff6;background:var(--pill);color:var(--pillink);font:800 16px Inter,sans-serif;cursor:pointer;transition:transform .15s}
+.pill{width:64px;height:48px;border-radius:999px;border:0;background:linear-gradient(180deg,#7008AC,#4A0270);color:#fff;font:800 16px Inter,sans-serif;cursor:pointer;transition:transform .15s;box-shadow:0 2px 4px #0002}
 .pill:hover{transform:scale(1.06)}
-.pill:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.pill.ph{visibility:hidden}
+.pill:focus-visible{outline:3px solid var(--roxo);outline-offset:2px}
 .hide{display:none!important}
-@media(max-width:560px){.row.many{grid-template-columns:minmax(0,1fr)}.row.many .pills{justify-content:flex-start}}
-@media(max-width:480px){.pill{width:56px;height:46px;font-size:14px}.t{font-size:15px}}
+@media(max-width:560px){.row.many{grid-template-columns:minmax(0,1fr)}.row.many .pills{justify-content:flex-start}.box{padding-left:24px}.sheet{margin-left:10px}.bar{width:92%}.dot{width:58px;height:58px;left:-24px;font-size:20px}}
+@media(max-width:480px){.pill{width:56px;height:44px;font-size:14px}.t{font-size:15px}}
 </style>
 <div class="wrap">
   <h1>Rotina GP x GV</h1>
@@ -58,16 +63,17 @@ h1{margin:0 0 4px;font-size:clamp(26px,5vw,36px);font-weight:800;line-height:1.1
 </div>
 
 <style>
-.ov{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:16px;z-index:10}
+.ov{position:fixed;inset:0;background:#2A1B3Acc;display:none;place-items:center;padding:16px;z-index:10}
 .ov.on{display:grid}
-.card{width:min(460px,100%);max-height:86vh;overflow:auto;background:#1a1222;border:2px solid var(--pill);border-radius:20px;padding:20px;animation:flip .45s ease}
+.card{width:min(460px,100%);max-height:86vh;overflow:auto;background:#fff;color:var(--ink);border-radius:16px;padding:0 0 12px;box-shadow:0 10px 30px #0004;animation:flip .45s ease}
 @keyframes flip{from{transform:perspective(900px) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
-.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
-.tag{display:inline-block;background:var(--pill);color:var(--pillink);font-weight:800;border-radius:999px;padding:3px 12px;font-size:14px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(180deg,#7008AC,#4A0270);color:#fff;padding:16px 18px;margin-bottom:6px}
+.tag{display:inline-block;background:#fff;color:var(--roxo);font-weight:800;border-radius:999px;padding:2px 12px;font-size:13px}
 .card h3{margin:8px 0 0;font-size:20px;line-height:1.2}
-.x{border:1px solid #ffffff33;background:none;color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none}
-.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #ffffff14}
-.s{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-weight:800;color:#140a1c;font-size:15px}
+.x{border:1px solid #ffffff66;background:none;color:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 18px;border-top:1px solid #EEEAF2}
+.it:first-of-type{border-top:0}
+.s{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-weight:800;color:#140a1c;font-size:14px}
 .it p{margin:0;font-size:15px}
 .it small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 </style>
@@ -117,14 +123,14 @@ const board=document.getElementById("board");
 const draw=()=>{board.innerHTML=(BOARD.map(([sec,rows],si)=>{
   const vis=rows.map((r,ri)=>[r,ri]).filter(([[,d]])=>(view==="all"?["GP","GV","Consumer"]:[view]).some(k=>items(d,k).length));
   if(!vis.length)return"";
-  return `<section class="box"><h2>${esc(sec)}</h2>${vis.map(([[t,d],ri])=>{
+  return `<section class="box"><div class="bar"><span class="dot">${si+1}</span><h2>${esc(sec)}</h2></div><div class="sheet">${vis.map(([[t,d],ri])=>{
     const roles=(view==="all"?["GP","GV","Consumer"]:[view]).filter(k=>items(d,k).length);
-    return `<div class="row${roles.length>2?" many":""}"><div class="t">${esc(t)}</div><div class="pills">${roles.map(k=>`<button class="pill${k==="Consumer"?" wide":""}" data-k="${si}.${ri}.${k}" aria-label="${k} em ${esc(t)}">${k}</button>`).join("")}</div></div>`}).join("")}</section>`}).join("")||'<p class="sub">Nenhuma atividade para esse filtro.</p>')};
+    return `<div class="row${roles.length>2?" many":""}"><div class="t">${esc(t)}</div><div class="pills">${roles.map(k=>`<button class="pill${k==="Consumer"?" wide":""}" data-k="${si}.${ri}.${k}" aria-label="${k} em ${esc(t)}">${k}</button>`).join("")}</div></div>`}).join("")}</div></section>`}).join("")||'<p class="sub">Nenhuma atividade para esse filtro.</p>')};
 draw();
 
 const ov=document.getElementById("ov"),card=document.getElementById("card");let last=null;
 const open=(k,btn)=>{const[si,ri,role]=k.split(".");const[t,d]=BOARD[si][1][ri];last=btn;
-  card.innerHTML=`<div class="ch"><div><span class="tag">${role==="Consumer"?"Consumer (GN)":role}</span><h3 id="ct">${esc(t)}</h3></div><button class="x" id="x" aria-label="Fechar">×</button></div>`+
+  card.innerHTML=`<div class="chead"><div><span class="tag">${role==="Consumer"?"Consumer (GN)":role}</span><h3 id="ct">${esc(t)}</h3></div><button class="x" id="x" aria-label="Fechar">×</button></div>`+
   items(d,role).map(([s,f,ch,obs])=>`<div class="it"><span class="s" style="background:${col(s)}">${s==="AP"?"Ap":s||"–"}</span><p>${esc(f)}<small>${SIG[s]}${obs?" · "+esc(obs):""}${ch?" · "+ch.split("").map(c=>CH[c]).join(", "):""}</small></p></div>`).join("");
   ov.classList.remove("on");void ov.offsetWidth;ov.classList.add("on");document.getElementById("x").focus()};
 const close=()=>{ov.classList.remove("on");if(last)last.focus()};
