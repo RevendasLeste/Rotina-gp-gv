@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rotina GP x GV</title>
-<meta name="claude:search" content="Página informativa com temas da rotina comercial, cada um com botões GP, GV e Consumer. Ao tocar em um botão, abre uma carta com as funções daquele cargo no tema, com a sigla RACI. Filtros por cargo e por canal. Fundo cinza claro com blocos de barra roxa e cartão branco, no padrão Vivo.">
+<meta name="claude:search" content="Página informativa com temas da rotina comercial, cada um com botões GP, GV e Consumer. Ao tocar em um botão, abre uma carta com as funções daquele cargo no tema, com a sigla RACI. Também tem o modo inverso: escolha a função e veja de qual cargo ela é. Filtros por cargo e por canal. Fundo cinza claro com blocos de barra roxa e cartão branco, no padrão Vivo.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: prático, institucional, no padrão dos materiais Vivo
@@ -48,12 +48,21 @@ h1{margin:0 0 4px;font-size:clamp(26px,5vw,36px);font-weight:800;line-height:1.1
 .pill:hover{transform:scale(1.06)}
 .pill:focus-visible{outline:3px solid var(--roxo);outline-offset:2px}
 .hide{display:none!important}
+.th{font-size:13px;font-weight:700;color:var(--roxo);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.02em}
+.th:first-child{margin-top:0}
+.fn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid #EEEAF2;padding:12px 2px;font:500 15px/1.4 Inter,sans-serif;color:var(--ink);cursor:pointer;min-height:48px}
+.th+.fn{border-top:0}
+.fn:hover{background:#F7F2FB}
+.fn:focus-visible{outline:3px solid var(--roxo);outline-offset:-3px}
+.fn .go{flex:none;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(180deg,#7008AC,#4A0270);border-radius:999px;padding:6px 12px;white-space:nowrap}
 @media(max-width:560px){.row.many{grid-template-columns:minmax(0,1fr)}.row.many .pills{justify-content:flex-start}.box{padding-left:24px}.sheet{margin-left:10px}.bar{width:92%}.dot{width:58px;height:58px;left:-24px;font-size:20px}}
 @media(max-width:480px){.pill{width:56px;height:44px;font-size:14px}.t{font-size:15px}}
 </style>
 <div class="wrap">
   <h1>Rotina GP x GV</h1>
-  <p class="sub">Toque em GP, GV ou Consumer para ver a função de cada um no tema.</p>
+  <p class="sub" id="hint">Toque em GP, GV ou Consumer para ver a função de cada um no tema.</p>
+  <p class="lbl">Ver por</p>
+  <div class="seg" id="segMode" role="group" aria-label="Modo de consulta"><button data-m="cargo" aria-pressed="true">Cargo</button><button data-m="funcao" aria-pressed="false">Função</button></div>
   <p class="lbl">Cargo</p>
   <div class="seg" id="segRole" role="group" aria-label="Filtrar cargo"><button data-v="all" aria-pressed="true">GP e GV</button><button data-v="GP" aria-pressed="false">GP</button><button data-v="GV" aria-pressed="false">GV</button><button data-v="Consumer" aria-pressed="false">Consumer</button></div>
   <p class="lbl">Canal</p>
@@ -117,10 +126,20 @@ const BOARD=[
 
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const col=s=>s?`var(--${s})`:"#8a8194";
-let view="all",canal="all";
+let view="all",canal="all",mode="cargo",FN=[];
+const roleName=k=>k==="Consumer"?"Consumer (GN)":k;
 const items=(d,k)=>(d[k]||[]).filter(a=>canal==="all"||a[2].includes(canal));
 const board=document.getElementById("board");
-const draw=()=>{board.innerHTML=(BOARD.map(([sec,rows],si)=>{
+const drawFn=()=>{FN=[];board.innerHTML=(BOARD.map(([sec,rows],si)=>{
+  const parts=rows.map(([t,d])=>{const m=new Map();
+    (view==="all"?["GP","GV","Consumer"]:[view]).forEach(k=>items(d,k).forEach(a=>{if(!m.has(a[1]))m.set(a[1],[]);}));
+    if(!m.size)return"";
+    ["GP","GV","Consumer"].forEach(k=>items(d,k).forEach(a=>{if(m.has(a[1]))m.get(a[1]).push({k,a})}));
+    return `<div class="th">${esc(t)}</div>`+[...m].map(([f,who])=>{FN.push({t,f,who});return `<button class="fn" data-f="${FN.length-1}"><span>${esc(f)}</span><span class="go">De quem é?</span></button>`}).join("")}).join("");
+  if(!parts)return"";
+  return `<section class="box"><div class="bar"><span class="dot">${si+1}</span><h2>${esc(sec)}</h2></div><div class="sheet">${parts}</div></section>`}).join("")||'<p class="sub">Nenhuma atividade para esse filtro.</p>')};
+const draw=()=>mode==="funcao"?drawFn():drawCargo();
+const drawCargo=()=>{board.innerHTML=(BOARD.map(([sec,rows],si)=>{
   const vis=rows.map((r,ri)=>[r,ri]).filter(([[,d]])=>(view==="all"?["GP","GV","Consumer"]:[view]).some(k=>items(d,k).length));
   if(!vis.length)return"";
   return `<section class="box"><div class="bar"><span class="dot">${si+1}</span><h2>${esc(sec)}</h2></div><div class="sheet">${vis.map(([[t,d],ri])=>{
@@ -133,8 +152,16 @@ const open=(k,btn)=>{const[si,ri,role]=k.split(".");const[t,d]=BOARD[si][1][ri];
   card.innerHTML=`<div class="chead"><div><span class="tag">${role==="Consumer"?"Consumer (GN)":role}</span><h3 id="ct">${esc(t)}</h3></div><button class="x" id="x" aria-label="Fechar">×</button></div>`+
   items(d,role).map(([s,f,ch,obs])=>`<div class="it"><span class="s" style="background:${col(s)}">${s==="AP"?"Ap":s||"–"}</span><p>${esc(f)}<small>${SIG[s]}${obs?" · "+esc(obs):""}${ch?" · "+ch.split("").map(c=>CH[c]).join(", "):""}</small></p></div>`).join("");
   ov.classList.remove("on");void ov.offsetWidth;ov.classList.add("on");document.getElementById("x").focus()};
+const openFn=(i,btn)=>{const{t,f,who}=FN[i];last=btn;
+  card.innerHTML=`<div class="chead"><div><span class="tag">${esc(t)}</span><h3 id="ct">${esc(f)}</h3></div><button class="x" id="x" aria-label="Fechar">×</button></div>`+
+  who.map(({k,a:[s,,ch,obs]})=>`<div class="it"><span class="s" style="background:${col(s)}">${s==="AP"?"Ap":s||"–"}</span><p><b>${roleName(k)}</b> · ${SIG[s]}<small>${obs?esc(obs)+" · ":""}${ch?ch.split("").map(c=>CH[c]).join(", "):"Sem canal definido"}</small></p></div>`).join("");
+  ov.classList.remove("on");void ov.offsetWidth;ov.classList.add("on");document.getElementById("x").focus()};
 const close=()=>{ov.classList.remove("on");if(last)last.focus()};
-board.addEventListener("click",e=>{const b=e.target.closest(".pill[data-k]");if(b)open(b.dataset.k,b)});
+board.addEventListener("click",e=>{const b=e.target.closest(".pill[data-k]");if(b)return open(b.dataset.k,b);const f=e.target.closest(".fn[data-f]");if(f)openFn(+f.dataset.f,f)});
+const segM=document.getElementById("segMode"),hint=document.getElementById("hint");
+segM.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;
+  segM.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  hint.textContent=mode==="funcao"?"Toque na função para ver de quem ela é.":"Toque em GP, GV ou Consumer para ver a função de cada um no tema.";draw()});
 ov.addEventListener("click",e=>{if(e.target===ov||e.target.id==="x")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 const seg=document.getElementById("segRole"),segCh=document.getElementById("segCh");
